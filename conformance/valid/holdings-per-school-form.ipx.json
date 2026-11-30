@@ -1,0 +1,18 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555506", "name": { "en": "Holdings per school form" }, "language": "sv", "coverage": "partial" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "r1", "plan": "p1", "forms": ["preschool"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "plans": [ { "id": "p1", "name": "Förskolans plan", "scope": "namnd" }, { "id": "p2", "name": "Skolans plan", "scope": "namnd" } ],
+    "holdings": [
+      { "form": "preschool", "grade": "complete", "plans": ["p1"], "basis": "The whole plan is held as text and every row is read.", "reviewedOn": "2026-11-20" },
+      { "form": "compulsory-school", "grade": "partial", "plans": ["p2"], "basis": "Two pages are scans read with OCR." },
+      { "form": "upper-secondary-school", "grade": "none" }
+    ]
+  }
+}

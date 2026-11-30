@@ -1,0 +1,12 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555527", "name": { "en": "A plan whose last day is before its first day" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "plans": [ { "id": "p1", "name": "Plan", "validFrom": "2025-07-01", "validTo": "2025-06-30" } ]
+  }
+}

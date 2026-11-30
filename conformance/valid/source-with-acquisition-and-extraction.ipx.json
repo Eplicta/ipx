@@ -1,0 +1,40 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555501", "name": { "en": "A source with acquisition and extraction" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "r1", "plan": "p1", "forms": ["compulsory-school"], "retention": [ { "disposition": "retain" } ], "source": { "ref": "s1", "page": 4 } }
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "id": "s1",
+        "uri": "https://example.org/informationshanteringsplan.pdf",
+        "title": "Informationshanteringsplan",
+        "kind": "plan-pdf",
+        "lastFetchedAt": "2026-11-20",
+        "fetchedBasis": "verified",
+        "acquisition": {
+          "channel": "records-request-email",
+          "retrievedOn": "2026-10-02",
+          "requestedOn": "2026-09-28",
+          "requestRef": "UN 2026/0123",
+          "contact": { "address": "registrator@example.org", "uri": "https://example.org/begar-allmanna-handlingar" },
+          "note": "Sent as an attachment to the answer."
+        },
+        "extraction": { "method": "mixed", "tool": "Exempel OCR 2.1", "pages": "3-5", "note": "Pages 3 to 5 are scans." },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+        "id": "s2",
+        "title": "A page on the web",
+        "kind": "page",
+        "acquisition": { "channel": "web", "retrievedOn": "2026-11-18" },
+        "extraction": { "method": "text-layer" }
+      }
+    ],
+    "plans": [ { "id": "p1", "name": "Informationshanteringsplan", "scope": "namnd", "sourceIds": ["s1", "s2"] } ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555529", "name": { "en": "A plan that supersedes a plan that is not listed" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "plans": [ { "id": "p2", "name": "Plan two", "supersedes": ["p1"] } ]
+  }
+}

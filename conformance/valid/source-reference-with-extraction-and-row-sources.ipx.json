@@ -1,0 +1,26 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555502", "name": { "en": "A source reference with extraction and a row with several sources" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "nodes": [ { "id": "n1", "parent": null, "title": { "en": "Pupils" }, "source": { "ref": "s1", "page": 2, "extraction": { "method": "text-layer" } } } ],
+  "rows": [
+    {
+      "id": "r1",
+      "plan": "p1",
+      "forms": ["compulsory-school"],
+      "node": "n1",
+      "retention": [ { "disposition": "dispose", "period": { "amount": 5, "unit": "year" }, "months": 60, "trigger": "enrolment-end" } ],
+      "source": { "ref": "s1", "page": 7, "extraction": { "method": "ocr", "tool": "Exempel OCR 2.1", "pages": "7", "note": "One scanned page in a text file." } },
+      "sources": [
+        { "ref": "s2", "page": 1 },
+        { "ref": "s1", "page": 8, "extraction": { "method": "manual-transcription" } }
+      ]
+    }
+  ],
+  "provenance": {
+    "sources": [ { "id": "s1", "title": "Plan, text file" }, { "id": "s2", "title": "Decision" } ],
+    "plans": [ { "id": "p1", "name": "Plan", "sourceIds": ["s1", "s2"] } ]
+  }
+}

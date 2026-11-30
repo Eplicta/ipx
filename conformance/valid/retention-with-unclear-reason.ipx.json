@@ -1,0 +1,13 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555504", "name": { "en": "Every reason an entry can be unclear" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "unclear", "unclearReason": "blank" } ] },
+    { "id": "r2", "forms": ["shared"], "retention": [ { "disposition": "unclear", "dispositionText": "Utreds", "unclearReason": "under-investigation" } ] },
+    { "id": "r3", "forms": ["shared"], "retention": [ { "disposition": "unclear", "unclearReason": "unreadable" } ] },
+    { "id": "r4", "forms": ["shared"], "retention": [ { "disposition": "unclear", "unclearReason": "conflicting", "note": "The table says five years and the text says ten." } ] }
+  ]
+}
