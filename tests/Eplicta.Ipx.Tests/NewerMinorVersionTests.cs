@@ -31,7 +31,7 @@ public class NewerMinorVersionTests
     {
         var result = Validate(n =>
         {
-            n["formatVersion"] = "1.1.0";
+            n["formatVersion"] = "1.2.0";
             n["rows"][0]["retention"][0]["trigger"] = "calendar-year-end";
             n["rows"][0]["registration"] = "registered-elsewhere";
         });

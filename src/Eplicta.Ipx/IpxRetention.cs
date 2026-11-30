@@ -26,6 +26,13 @@ public sealed class IpxRetention : IpxObject
         set => SetString("dispositionText", value);
     }
 
+    /// <summary>Why the entry is unclear. Meaningful only with the disposition Unclear. Null when absent or a reason this library does not know.</summary>
+    public IpxUnclearReason? UnclearReason
+    {
+        get => GetEnumOrNull<IpxUnclearReason>("unclearReason");
+        set => SetEnum("unclearReason", value);
+    }
+
     public IpxPeriod Period
     {
         get => GetObject("period", node => new IpxPeriod(node));

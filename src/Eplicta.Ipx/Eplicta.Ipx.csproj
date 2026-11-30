@@ -30,6 +30,7 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="icon.png" Pack="true" PackagePath="\" />
     <EmbeddedResource Include="..\..\schema\ipx-1.0.0.schema.json" LogicalName="Eplicta.Ipx.ipx-1.0.0.schema.json" />
+    <EmbeddedResource Include="..\..\schema\ipx-1.1.0.schema.json" LogicalName="Eplicta.Ipx.ipx-1.1.0.schema.json" />
   </ItemGroup>
 
   <ItemGroup>

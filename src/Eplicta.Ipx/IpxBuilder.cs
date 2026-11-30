@@ -17,6 +17,10 @@ public sealed class IpxBuilder
     private readonly HashSet<string> _systemIds = new(StringComparer.Ordinal);
     private readonly HashSet<string> _nodeIds = new(StringComparer.Ordinal);
     private readonly HashSet<string> _rowIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _sourceIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _planIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _missingIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _holdingForms = new(StringComparer.Ordinal);
 
     public IpxBuilder(IpxKind kind)
     {
@@ -244,6 +248,78 @@ public sealed class IpxBuilder
         return this;
     }
 
+    /// <summary>Adds a document the content was read from. Use the action for the address, the kind, the acquisition and the rest.</summary>
+    public IpxBuilder AddSource(string id, string title, Action<IpxSource> configure = null)
+    {
+        var source = new IpxSource { Id = id, Title = title };
+        configure?.Invoke(source);
+        return AddSource(source);
+    }
+
+    /// <summary>Adds a copy of the source. Changing the original afterwards does not change the document.</summary>
+    public IpxBuilder AddSource(IpxSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        RequireNew(_sourceIds, source.Id, "source");
+
+        _document.EnsureProvenance().Sources.Add(new IpxSource(Copy(source.Node)));
+        return this;
+    }
+
+    /// <summary>Adds a plan or decision that rows are attributed to. Use the action for the scope, the forms, the versions it replaces and the rest.</summary>
+    public IpxBuilder AddPlan(string id, string name, Action<IpxPlan> configure = null)
+    {
+        var plan = new IpxPlan { Id = id, Name = name };
+        configure?.Invoke(plan);
+        return AddPlan(plan);
+    }
+
+    /// <summary>Adds a copy of the plan. Changing the original afterwards does not change the document.</summary>
+    public IpxBuilder AddPlan(IpxPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        RequireNew(_planIds, plan.Id, "plan");
+
+        _document.EnsureProvenance().Plans.Add(new IpxPlan(Copy(plan.Node)));
+        return this;
+    }
+
+    /// <summary>Says whether the published plan covering a school form is held and read. There is one holding per form.</summary>
+    public IpxBuilder AddHolding(IpxForm form, IpxHoldingGrade grade, Action<IpxHolding> configure = null)
+    {
+        var holding = new IpxHolding { Form = form, Grade = grade };
+        configure?.Invoke(holding);
+        return AddHolding(holding);
+    }
+
+    /// <summary>Adds a copy of the holding. Changing the original afterwards does not change the document.</summary>
+    public IpxBuilder AddHolding(IpxHolding holding)
+    {
+        ArgumentNullException.ThrowIfNull(holding);
+        RequireNew(_holdingForms, holding.Form is { } form ? IpxWire.ToWire(form) : null, "holding", "form");
+
+        _document.EnsureProvenance().Holdings.Add(new IpxHolding(Copy(holding.Node)));
+        return this;
+    }
+
+    /// <summary>Adds something that is not usable yet, and how to get it.</summary>
+    public IpxBuilder AddMissing(string id, string kind, Action<IpxMissing> configure = null)
+    {
+        var missing = new IpxMissing { Id = id, Kind = kind };
+        configure?.Invoke(missing);
+        return AddMissing(missing);
+    }
+
+    /// <summary>Adds a copy of the missing item. Changing the original afterwards does not change the document.</summary>
+    public IpxBuilder AddMissing(IpxMissing missing)
+    {
+        ArgumentNullException.ThrowIfNull(missing);
+        RequireNew(_missingIds, missing.Id, "missing item");
+
+        _document.EnsureProvenance().Missing.Add(new IpxMissing(Copy(missing.Node)));
+        return this;
+    }
+
     /// <summary>Records a document or system the content was converted from.</summary>
     public IpxBuilder AddOrigin(Action<IpxOrigin> configure)
     {
@@ -313,10 +389,10 @@ public sealed class IpxBuilder
         return document;
     }
 
-    private static void RequireNew(HashSet<string> ids, string id, string what)
+    private static void RequireNew(HashSet<string> ids, string id, string what, string key = "id")
     {
-        if (string.IsNullOrEmpty(id)) throw new ArgumentException($"A {what} needs an id.");
-        if (!ids.Add(id)) throw new ArgumentException($"There is already a {what} with the id '{id}'.");
+        if (string.IsNullOrEmpty(id)) throw new ArgumentException($"A {what} needs a {key}.");
+        if (!ids.Add(id)) throw new ArgumentException($"There is already a {what} with the {key} '{id}'.");
     }
 
     private static string Format(DateOnly date) => date.ToString(DateFormat, CultureInfo.InvariantCulture);

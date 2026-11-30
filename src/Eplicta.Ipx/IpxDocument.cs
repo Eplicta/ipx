@@ -9,7 +9,7 @@ public sealed class IpxDocument : IpxObject
     public const string FormatName = "ipx";
 
     /// <summary>The version of the format this library writes.</summary>
-    public const string CurrentVersion = "1.0.0";
+    public const string CurrentVersion = "1.1.0";
 
     public IpxDocument(JsonObject node) : base(node)
     {

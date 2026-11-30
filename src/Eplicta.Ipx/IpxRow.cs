@@ -110,11 +110,18 @@ public sealed class IpxRow : IpxObject
 
     public IpxList<IpxRetention> Retention => GetList("retention", node => new IpxRetention(node));
 
+    /// <summary>The primary place the row was read.</summary>
     public IpxSourceRef Source
     {
         get => GetObject("source", node => new IpxSourceRef(node));
         set => SetObject("source", value);
     }
+
+    /// <summary>Further places the row was read, beside Source.</summary>
+    public IpxList<IpxSourceRef> Sources => GetList("sources", node => new IpxSourceRef(node));
+
+    /// <summary>The ids of the rows in the same document that this row defers to, such as see process X.</summary>
+    public IpxStringList RefersTo => GetStringList("refersTo");
 
     public IpxConfidence? Confidence
     {
