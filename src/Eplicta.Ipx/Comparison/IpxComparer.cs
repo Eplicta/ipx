@@ -33,7 +33,7 @@ public static class IpxComparer
             if (node.Id is not null) byId.TryAdd(node.Id, node);
         }
 
-        var indexes = compared.Select(Index).ToList();
+        var indexes = compared.Select(x => Index(x, options.ExcludeCityWideRows)).ToList();
         var lines = new List<IpxComparisonLine>();
 
         foreach (var node in nodes)
@@ -92,10 +92,10 @@ public static class IpxComparer
 
     private static bool IsUnclear(IpxDisposition disposition) => disposition is IpxDisposition.Unclear or IpxDisposition.Review;
 
-    private static Dictionary<string, List<Hit>> Index(IpxDocument document)
+    private static Dictionary<string, List<Hit>> Index(IpxDocument document, bool excludeCityWide)
     {
         var index = new Dictionary<string, List<Hit>>(StringComparer.Ordinal);
-        foreach (var row in document.Rows)
+        foreach (var row in excludeCityWide ? document.RowsExcludingCityWide() : document.Rows)
         {
             foreach (var mapping in row.Mappings)
             {

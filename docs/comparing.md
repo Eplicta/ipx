@@ -69,7 +69,7 @@ Each line is a leaf node and each column a plan; the first plan is the base. The
 | Command | What it does |
 |---|---|
 | `ipx compare <taxonomy> <base> <plan>...` | The table above. `--only-differences`, `--form <form>`, `--language <tag>`, `--no-legend`. |
-| `ipx coverage <taxonomy> <plan>...` | For each school form, how many leaf nodes each plan has a rule for. |
+| `ipx coverage <taxonomy> <plan>... [--exclude-city-wide]` | For each school form, how many leaf nodes each plan has a rule for. With the flag, rows of a plan with the scope `kommunovergripande` are left out, so that only the committee's own rules count. |
 | `ipx gaps <taxonomy> <plan> <plan>...` | The nodes where plans disagree or split a rule over several rows. |
 | `ipx missing <file>...` | What the documents say is missing, with the next step. |
 | `ipx info <file>` | What a document is and how much it holds. |
