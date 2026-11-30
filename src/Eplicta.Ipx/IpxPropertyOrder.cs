@@ -6,7 +6,7 @@ namespace Eplicta.Ipx;
 /// <summary>Puts the properties of a document in the order the schema lists them, so that what the builder writes reads the same way every time. Properties the schema does not list keep their order and follow the listed ones.</summary>
 internal static class IpxPropertyOrder
 {
-    private const string ResourceName = "Eplicta.Ipx.ipx-1.0.0.schema.json";
+    private const string ResourceName = "Eplicta.Ipx.ipx-1.1.0.schema.json";
     private const string DefinitionPrefix = "#/$defs/";
 
     private static readonly Lazy<JsonObject> Schema = new(Load);

@@ -49,4 +49,11 @@ public sealed class IpxSourceRef : IpxObject
         get => GetString("locator");
         set => SetString("locator", value);
     }
+
+    /// <summary>How the text at this place was extracted, when that differs from the rest of the source.</summary>
+    public IpxExtraction Extraction
+    {
+        get => GetObject("extraction", node => new IpxExtraction(node));
+        set => SetObject("extraction", value);
+    }
 }

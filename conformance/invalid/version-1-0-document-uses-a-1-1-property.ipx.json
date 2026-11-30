@@ -1,0 +1,9 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.0.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555530", "name": { "en": "A 1.0 document that uses a property of 1.1" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "unclear", "unclearReason": "blank" } ] }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555507", "name": { "en": "Missing items with a count and requestable" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "missing": [
+      { "id": "m1", "kind": "plan-not-public", "forms": ["preschool"], "detail": "The plan is not published.", "count": 0, "requestable": true, "nextStep": "contact-city" },
+      { "id": "m2", "kind": "rows-not-extracted", "count": 214, "requestable": false },
+      { "id": "m3", "kind": "other", "count": 3 }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.0.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555510", "name": { "en": "A 1.0 document read by a 1.1 library" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "r1", "plan": "p1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ], "source": { "ref": "s1", "page": 1 } }
+  ],
+  "provenance": {
+    "sources": [ { "id": "s1", "title": "Plan", "kind": "plan-pdf", "lastFetchedAt": "2026-11-17", "fetchedBasis": "user-supplied-copy" } ],
+    "plans": [ { "id": "p1", "name": "Plan", "scope": "kommunovergripande", "sourceIds": ["s1"] } ],
+    "missing": [ { "id": "m1", "kind": "plan-not-public", "contact": { "role": "Registrator", "address": "registrator@example.org" } } ]
+  }
+}

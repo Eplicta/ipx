@@ -1,15 +1,19 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Eplicta.Ipx.Validation;
 
 internal static class IpxSemanticRules
 {
-    private const int SupportedMinorVersion = 0;
+    private const int SupportedMinorVersion = 1;
 
     private static readonly HashSet<string> DateProperties = new(StringComparer.Ordinal)
     {
-        "createdOn", "updatedOn", "validFrom", "validTo", "publishedDate", "lastFetchedAt", "decidedDate", "proposedValidFrom", "lastKnownPlanDate", "on"
+        "createdOn", "updatedOn", "validFrom", "validTo", "publishedDate", "lastFetchedAt", "decidedDate", "proposedValidFrom", "lastKnownPlanDate", "on", "retrievedOn", "requestedOn", "reviewedOn"
     };
+
+    private static readonly Regex DrivePath = new(@"^[A-Za-z]:[\\/]", RegexOptions.CultureInvariant);
 
     public static IpxValidationResult Check(JsonObject root, IpxValidationOptions options)
     {
@@ -30,6 +34,7 @@ internal static class IpxSemanticRules
         CheckDuplicates("/provenance/sources", sources, errors);
         CheckDuplicates("/provenance/plans", plans, errors);
         CheckDuplicates("/provenance/missing", missing, errors);
+        var rowIds = Ids(rows);
 
         if (Text(root, "kind") == "taxonomy" && rows.Count > 0)
         {
@@ -43,8 +48,11 @@ internal static class IpxSemanticRules
         var taxonomyIds = options?.TaxonomyNodeIds is null ? null : new HashSet<string>(options.TaxonomyNodeIds, StringComparer.Ordinal);
 
         CheckNodes(nodes, nodeIds, systemIds, sourceIds, errors);
-        CheckRows(rows, nodeIds, systemIds, planIds, sourceIds, taxonomyIds, errors, warnings);
+        CheckRows(rows, rowIds, nodeIds, systemIds, planIds, sourceIds, taxonomyIds, errors, warnings);
         CheckPlans(plans, planIds, sourceIds, errors, warnings);
+        CheckSupersedes(plans, planIds, errors);
+        CheckHoldings(Items(provenance, "holdings"), planIds, errors);
+        CheckLocalPaths(sources, warnings);
         CheckPupilTotal(root, sourceIds, errors);
         CheckDates(root, string.Empty, errors);
         CheckVersion(root, warnings);
@@ -105,7 +113,7 @@ internal static class IpxSemanticRules
         }
     }
 
-    private static void CheckRows(List<JsonObject> rows, HashSet<string> nodeIds, HashSet<string> systemIds, HashSet<string> planIds, HashSet<string> sourceIds, HashSet<string> taxonomyIds, List<IpxIssue> errors, List<IpxIssue> warnings)
+    private static void CheckRows(List<JsonObject> rows, HashSet<string> rowIds, HashSet<string> nodeIds, HashSet<string> systemIds, HashSet<string> planIds, HashSet<string> sourceIds, HashSet<string> taxonomyIds, List<IpxIssue> errors, List<IpxIssue> warnings)
     {
         for (var index = 0; index < rows.Count; index++)
         {
@@ -117,8 +125,31 @@ internal static class IpxSemanticRules
             Require(row, "plan", planIds, path, errors, "is not in provenance.plans");
             if (row["source"] is JsonObject source) Require(source, "ref", sourceIds, path + "/source", errors, "is not in provenance.sources");
 
+            var further = Items(row, "sources");
+            for (var position = 0; position < further.Count; position++)
+            {
+                Require(further[position], "ref", sourceIds, $"{path}/sources/{position}", errors, "is not in provenance.sources");
+            }
+
+            CheckRefersTo(row, path, rowIds, errors);
+
             if (taxonomyIds is not null) CheckMappings(row, path, taxonomyIds, warnings);
             CheckRetention(row, path, warnings);
+        }
+    }
+
+    private static void CheckRefersTo(JsonObject row, string path, HashSet<string> rowIds, List<IpxIssue> errors)
+    {
+        if (row["refersTo"] is not JsonArray targets) return;
+
+        var own = Text(row, "id");
+        for (var position = 0; position < targets.Count; position++)
+        {
+            if (targets[position] is not JsonValue value || !value.TryGetValue<string>(out var target)) continue;
+
+            var targetPath = $"{path}/refersTo/{position}";
+            if (target == own) errors.Add(new IpxIssue(IpxIssueCodes.SelfReference, targetPath, "A row does not refer to itself."));
+            else if (!rowIds.Contains(target)) errors.Add(new IpxIssue(IpxIssueCodes.MissingReference, targetPath, $"The row '{target}' does not exist."));
         }
     }
 
@@ -151,6 +182,11 @@ internal static class IpxSemanticRules
                 var property = entry["period"] is JsonObject ? "period" : "months";
                 warnings.Add(new IpxIssue(IpxIssueCodes.RetainWithPeriod, $"{entryPath}/{property}", "A retain entry has a period."));
             }
+
+            if (entry["unclearReason"] is not null && Text(entry, "disposition") != "unclear")
+            {
+                warnings.Add(new IpxIssue(IpxIssueCodes.UnclearReasonWithoutUnclear, entryPath + "/unclearReason", "An unclear reason is meaningful only with the disposition unclear."));
+            }
         }
     }
 
@@ -170,6 +206,13 @@ internal static class IpxSemanticRules
                 }
             }
 
+            if (DateOnly.TryParseExact(Text(plan, "validFrom"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var first)
+                && DateOnly.TryParseExact(Text(plan, "validTo"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var last)
+                && last < first)
+            {
+                errors.Add(new IpxIssue(IpxIssueCodes.DateOrder, path + "/validTo", "The last day of a plan is not before its first day."));
+            }
+
             var delegations = Items(plan, "delegatesTo");
             for (var position = 0; position < delegations.Count; position++)
             {
@@ -178,6 +221,121 @@ internal static class IpxSemanticRules
             }
         }
     }
+
+    private static void CheckSupersedes(List<JsonObject> plans, HashSet<string> planIds, List<IpxIssue> errors)
+    {
+        var graph = new Dictionary<string, List<(string Target, string Path)>>(StringComparer.Ordinal);
+        var order = new List<string>();
+
+        for (var index = 0; index < plans.Count; index++)
+        {
+            var id = Text(plans[index], "id");
+            if (plans[index]["supersedes"] is not JsonArray targets) continue;
+
+            for (var position = 0; position < targets.Count; position++)
+            {
+                if (targets[position] is not JsonValue value || !value.TryGetValue<string>(out var target)) continue;
+
+                var path = $"/provenance/plans/{index}/supersedes/{position}";
+                if (target == id)
+                {
+                    errors.Add(new IpxIssue(IpxIssueCodes.SelfReference, path, "A plan does not supersede itself."));
+                }
+                else if (!planIds.Contains(target))
+                {
+                    errors.Add(new IpxIssue(IpxIssueCodes.MissingReference, path, $"The plan '{target}' is not in provenance.plans."));
+                }
+                else if (id is not null)
+                {
+                    if (!graph.TryGetValue(id, out var edges))
+                    {
+                        edges = [];
+                        graph[id] = edges;
+                        order.Add(id);
+                    }
+
+                    edges.Add((target, path));
+                }
+            }
+        }
+
+        var done = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var start in order)
+        {
+            Descend(start, graph, done, new HashSet<string>(StringComparer.Ordinal), errors);
+        }
+    }
+
+    private static void Descend(string id, Dictionary<string, List<(string Target, string Path)>> graph, HashSet<string> done, HashSet<string> onPath, List<IpxIssue> errors)
+    {
+        if (done.Contains(id) || !graph.TryGetValue(id, out var edges)) return;
+
+        onPath.Add(id);
+        foreach (var (target, path) in edges)
+        {
+            if (onPath.Contains(target)) errors.Add(new IpxIssue(IpxIssueCodes.SupersedesLoop, path, $"The plan '{id}' supersedes '{target}', which leads back to it."));
+            else Descend(target, graph, done, onPath, errors);
+        }
+
+        onPath.Remove(id);
+        done.Add(id);
+    }
+
+    private static void CheckHoldings(List<JsonObject> holdings, HashSet<string> planIds, List<IpxIssue> errors)
+    {
+        var forms = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < holdings.Count; index++)
+        {
+            var form = Text(holdings[index], "form");
+            if (form is not null && !forms.Add(form)) errors.Add(new IpxIssue(IpxIssueCodes.DuplicateHolding, $"/provenance/holdings/{index}/form", $"The school form '{form}' has more than one holding."));
+
+            if (holdings[index]["plans"] is not JsonArray plans) continue;
+
+            for (var position = 0; position < plans.Count; position++)
+            {
+                if (plans[position] is JsonValue value && value.TryGetValue<string>(out var id) && !planIds.Contains(id))
+                {
+                    errors.Add(new IpxIssue(IpxIssueCodes.MissingReference, $"/provenance/holdings/{index}/plans/{position}", $"The plan '{id}' is not in provenance.plans."));
+                }
+            }
+        }
+    }
+
+    private static void CheckLocalPaths(List<JsonObject> sources, List<IpxIssue> warnings)
+    {
+        for (var index = 0; index < sources.Count; index++)
+        {
+            FindLocalPaths(sources[index], $"/provenance/sources/{index}", warnings);
+        }
+    }
+
+    private static void FindLocalPaths(JsonNode node, string path, List<IpxIssue> warnings)
+    {
+        switch (node)
+        {
+            case JsonObject obj:
+                foreach (var pair in obj)
+                {
+                    if (pair.Value is not null) FindLocalPaths(pair.Value, $"{path}/{Escape(pair.Key)}", warnings);
+                }
+
+                break;
+            case JsonArray array:
+                for (var index = 0; index < array.Count; index++)
+                {
+                    if (array[index] is { } item) FindLocalPaths(item, $"{path}/{index}", warnings);
+                }
+
+                break;
+            case JsonValue value when value.TryGetValue<string>(out var text) && LooksLikeLocalPath(text):
+                warnings.Add(new IpxIssue(IpxIssueCodes.LocalPath, path, "This looks like a path on one machine, which is never part of a document."));
+                break;
+        }
+    }
+
+    internal static bool LooksLikeLocalPath(string text) => DrivePath.IsMatch(text) || text.StartsWith(@"\\", StringComparison.Ordinal) || text.StartsWith("file://", StringComparison.OrdinalIgnoreCase);
+
+    private static string Escape(string key) => key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
 
     private static void CheckPupilTotal(JsonObject root, HashSet<string> sourceIds, List<IpxIssue> errors)
     {

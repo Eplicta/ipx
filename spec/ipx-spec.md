@@ -1,6 +1,6 @@
 # IPX: Information Plan Exchange
 
-**Version 1.0.0** (2026-11-18). Schema: [`ipx-1.0.0.schema.json`](../schema/ipx-1.0.0.schema.json). Example: [`school-plan.ipx.json`](../examples/school-plan.ipx.json).
+**Version 1.1.0** (unreleased; 1.0.0 was released 2026-11-18). Schema: [`ipx-1.1.0.schema.json`](../schema/ipx-1.1.0.schema.json); the schema of 1.0.0, [`ipx-1.0.0.schema.json`](../schema/ipx-1.0.0.schema.json), stays in force for documents that declare 1.0.x. Example: [`school-plan.ipx.json`](../examples/school-plan.ipx.json).
 
 IPX is an open format proposed by Eplicta. It is not a standard of any standards body, and nothing in this document says that it is adopted by anyone else.
 
@@ -17,6 +17,22 @@ The words MUST, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 * A reader that saves a document MUST keep everything it does not understand. Extra data goes under `ext`, never beside the defined properties.
 * A JSON Schema checks the structure. Section 10 lists the rules a schema cannot check.
 
+### 1.1 What 1.1 adds
+
+Version 1.1.0 only adds. Every 1.0 document is a valid 1.1 document and is read, validated and written back as before; every addition is optional. The additions, with the section that defines each:
+
+| Addition | Where | Section |
+|---|---|---|
+| `acquisition` and `extraction` on a source: through which channel and on which date this copy was obtained, and how its text was extracted | `provenance.sources[]` | 8 |
+| `extraction` on a source reference, and `sources` on a row: further places a row was read | `row.source`, `node.source`, `row` | 7, 8 |
+| `count` and `requestable` on a missing item | `provenance.missing[]` | 8 |
+| `unclearReason`: why a retention entry is unclear | `retention[]` | 7.3 |
+| `refersTo`: the rows a row defers to | `row` | 7 |
+| `supersedes`, `validFrom` and `validTo` on a plan: how plan versions follow each other | `provenance.plans[]` | 8 |
+| `holdings`: per school form, whether the published plan is held and read | `provenance` | 8.1 |
+| The rule for rows of a city-wide plan, and a way to leave them out of coverage | `plan.scope` | 7.4 |
+| The validator warns when a source holds a path on one machine | `provenance.sources[]` | 10 |
+
 ## 2. Files
 
 | Item | Value |
@@ -25,10 +41,10 @@ The words MUST, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 | Line ends | LF recommended; any JSON whitespace is valid |
 | File extension | `.ipx.json` |
 | Media type | `application/vnd.eplicta.ipx+json` (not registered) |
-| Marker | `"format": "ipx"` and `"formatVersion": "1.0.0"` in every document |
-| Schema | `https://eplicta.github.io/ipx/schema/1.0.0/ipx.schema.json` |
+| Marker | `"format": "ipx"` and `"formatVersion": "1.1.0"` in every document a writer of this version makes. A document that declares `1.0.0` stays valid |
+| Schema | `https://eplicta.github.io/ipx/schema/1.1.0/ipx.schema.json` (version 1.0.0: `https://eplicta.github.io/ipx/schema/1.0.0/ipx.schema.json`) |
 
-The schema URL is the intended address. A document MAY name it in `$schema` so that editors can validate while typing.
+The schema URLs are the intended addresses. A document MAY name it in `$schema` so that editors can validate while typing.
 
 ## 3. Conventions
 
@@ -70,6 +86,8 @@ Rules for readers:
 4. A reader MUST refuse a document of a major version it does not support, and a `kind` it does not know.
 5. A validator checks a document against the schema of the version the document declares. The schema forbids unknown properties and closes its enumerations on purpose, so that a misspelt property or value is found. When the document declares a newer minor version than the validator knows, the validator MUST NOT report unknown properties or unknown enumeration values as errors. It SHOULD warn that part of the document was not checked, and it MUST still report every other schema error and every error of section 10.
 6. A property or an enum value added in a minor version MUST be ignorable: it MUST NOT change the meaning of what version 1.0 defines. Whatever a reader would misread if it ignored the addition needs a major version.
+7. A reader that knows 1.1 reads a document that declares 1.0.x as it always did, and does not warn about it. A document that declares 1.0.x and uses a property or value that 1.1 added is an error, because the schema of 1.0 forbids it: a writer that uses an addition declares 1.1.0 or later.
+8. A validator that knows 1.1 checks a 1.0.x document against the schema of 1.0.0, a 1.1.x document against the schema of 1.1.0, and a document of a later minor version against the schema of 1.1.0 with the leniency of rule 5.
 
 ## 5. The document
 
@@ -185,7 +203,9 @@ A row says what is kept and for how long.
 | `system` | id | Where the records are kept. |
 | `references` | array | Codes in other schemes. |
 | `retention` | array of retention, required, at least one | What happens and when (7.3). A row whose source states no retention has one entry with `disposition: unclear`. |
-| `source` | source reference | Where in which source the row was read. |
+| `refersTo` | array of ids | The rows of this document that the row defers to, for example *see process X*. Added in 1.1. |
+| `source` | source reference | Where in which source the row was read. The primary place. |
+| `sources` | array of source references | Further places the row was read, beside `source`. Added in 1.1. |
 | `confidence` | `high`, `medium`, `low` | How sure the reader is of the normalisation. |
 | `current` | boolean | False when the row no longer applies to new documents. Default true. |
 | `currentNote` | string | Why. |
@@ -195,7 +215,9 @@ A row says what is kept and for how long.
 
 `ruleType` is one of `plan-rule` (an ordinary row), `one-off-decision` (a single gallring decision, for example at a system change), `gdpr-limit` (a storage period from a GDPR register, not a gallring decision), `platform-statement`, `general-principle`, `instruction`, `promise` (a public promise about removal, not retention), `placeholder` (a pointer to a decision that is not itself public), and `recommendation-quote`.
 
-A source reference is `{ ref, page?, printedPage?, continuesOnPage?, section?, locator? }` where `ref` is the id of an entry in `provenance.sources`.
+A source reference is `{ ref, page?, printedPage?, continuesOnPage?, section?, locator?, extraction? }` where `ref` is the id of an entry in `provenance.sources`. `extraction` (added in 1.1) says how the text at this place was extracted, when that differs from the rest of the source, such as one scanned page in an otherwise text file; its shape is that of `extraction` on a source (section 8). Every `ref` of `source` and of `sources` is checked the same way (section 10).
+
+`refersTo` lists rows that the row itself leaves the answer to: a row that says *see the process of the pupil file* does not state a retention of its own, and `refersTo` names the row that does. It carries no retention. A row MUST NOT refer to itself, and every id MUST be the id of a row in the same document. A row that refers to others normally has a retention entry with `disposition: unclear` and `unclearReason: refers-elsewhere` (7.3).
 
 ### 7.1 `asWritten`
 
@@ -222,6 +244,7 @@ A row has one or more retention entries. A source that gives separate periods, f
 |---|---|---|
 | `disposition` | required | `retain`: keep for good. `dispose`: gallras. `handover`: pass to another party. `review`: decide later. `unclear`: the source cannot be read as one rule. |
 | `dispositionText` | string | The source's own word. |
+| `unclearReason` | enum | Why the entry is unclear (added in 1.1). Meaningful only with `disposition: unclear`. |
 | `period` | `{ amount, unit }` | The period as written, with `unit` one of `day`, `month`, `year`. |
 | `months` | integer or `null` | The period in whole months, rounded up. Days count 30 to a month. `null` when the source gives no period. |
 | `trigger` | enum or `null` | What the period counts from. |
@@ -234,6 +257,18 @@ A row has one or more retention entries. A source that gives separate periods, f
 | `ruleKey` | string | The key of the retention rule in the system the document came from. |
 | `legalBasis` | string | The law, decision or recommendation it rests on. |
 | `note` | string | |
+
+`unclearReason` is one of:
+
+| Value | Meaning |
+|---|---|
+| `blank` | The plan leaves the cell empty. |
+| `under-investigation` | The plan says that the question is being looked into. |
+| `refers-elsewhere` | The row defers to another row, process or plan (see `refersTo`, 7). |
+| `unreadable` | The source cannot be read at this place. |
+| `conflicting` | The source gives two answers that cannot both hold. |
+
+`unclearReason` explains `unclear` and nothing else: with any other disposition it has no meaning, and a validator warns (section 10). A reader that does not know the property reads an unclear entry as it always did.
 
 `trigger` is one of:
 
@@ -265,23 +300,48 @@ Rules for retention:
 
 The national guidance counts N years as N whole calendar years after the year the document was created or the case closed. A document that follows this convention uses `trigger: year-end`; a plan that copies the guidance without saying so stays `unspecified`.
 
+### 7.4 Rows from a city-wide plan
+
+A plan in `provenance.plans` has a `scope` (section 8): `namnd` (one committee), `kommunovergripande` (the whole municipality) or `huvudman` (one organisation). A plan of scope `kommunovergripande` applies to every school form, so its rows are tagged with every form. Counting such rows as the committee's own would make every form look covered.
+
+The rule: the scope of a row is the `scope` of the plan named by `row.plan`. A row whose plan has no scope, or that names no plan, has no known scope. When the coverage of an authority's own rules is computed, rows of a plan with scope `kommunovergripande` MUST NOT be counted, and rows of a plan with scope `namnd` or `huvudman` are counted. Rows with no known scope cannot be told apart and are counted; a tool SHOULD say so. The rows stay in the document and in every other use of it, and a computation that wants them asks for them. Nothing in the document changes: the rule is about how coverage is computed, not about what is stored. A reader that applies no such rule counts as it always did, which is the behaviour of 1.0.
+
 ## 8. Provenance
 
 `provenance` records where the content came from and what is known about it. Everything in it is optional. `sources`, `plans`, `missing` and `checks` describe the research behind a document that was read from published sources; an exchange of a plan between systems has no need of them. The required properties are `standard` for an origin; `on`, `from` and `to` for a conversion; `id` and `title` for a source; `id` and `name` for a plan; `id` and `kind` for a missing entry; and `on` and `outcome` for a check.
 
 * **`origins`**: the documents or systems this one was converted from: `{ standard, version?, mediaType?, uri?, sha256?, content?, note? }`. `standard` names what the original was: a standard, a format or a reverse-domain name. `content` is the original, base64-encoded, when it is small enough to keep.
 * **`conversions`**: each conversion the document has been through: `{ on, from, to, tool?, losses[] }`. A converter lists in `losses` what it could not carry.
-* **`sources`**: the documents the content was read from: `{ id, uri, title, kind, publisher, edition, publishedDate, publishedDateBasis, lastFetchedAt, fetchedBasis, sha256, sha256Basis, note, uriNote }`. `kind` is `plan-pdf`, `plan-html`, `decision`, `protocol`, `page`, `recommendation-pdf` or `other`. `publishedDateBasis` is `meeting-date`, `document-metadata`, `page-stated` or `unknown`. `fetchedBasis` is `verified`, `file-timestamp`, `report-date`, `user-supplied-copy` or `null`. `sha256` is the lower-case hash of the file, or of its text extract when `sha256Basis` is `text-extract`. A path on one person's machine is never part of the document.
-* **`plans`**: the plans and decisions rows are attributed to: `{ id, name, body, scope, forms, decidedDate, decisionRef, publishedDate, publishedDateBasis, lastKnownPlanDate, proposedValidFrom, status, structure, delegatesTo, inaktualitet, periodCounting, assessment, sourceIds }`.
-  * `scope`: `namnd` (one committee), `kommunovergripande` (the whole municipality), `huvudman` (one organisation).
+* **`sources`**: the documents the content was read from: `{ id, uri, title, kind, publisher, edition, publishedDate, publishedDateBasis, lastFetchedAt, fetchedBasis, acquisition, extraction, sha256, sha256Basis, note, uriNote }`. `kind` is `plan-pdf`, `plan-html`, `decision`, `protocol`, `page`, `recommendation-pdf` or `other`. `publishedDateBasis` is `meeting-date`, `document-metadata`, `page-stated` or `unknown`. `fetchedBasis` is `verified`, `file-timestamp`, `report-date`, `user-supplied-copy` or `null`; `user-supplied-copy` says that the copy was given to the reader, and `acquisition` says through which channel. `sha256` is the lower-case hash of the file, or of its text extract when `sha256Basis` is `text-extract`. A path on one person's machine is never part of the document: a validator warns when a string in a source looks like one (section 10).
+  * **`acquisition`** (added in 1.1): how the copy that `sha256` describes was obtained: `{ channel, retrievedOn, requestedOn?, requestRef?, contact?, note? }`. `channel` is `web` (downloaded from a public page), `records-request-email` or `records-request-post` (obtained on a request for a public record), `in-person`, `api`, `user-supplied` or `other`. `retrievedOn` is required when `acquisition` is present, is a calendar date, and is the date this copy was obtained; `lastFetchedAt` keeps its meaning, the last time the source was checked, and may be later. `requestedOn` is the date the copy was asked for. `requestRef` is the authority's own reference for the request or the answer. `contact` is `{ address?, uri? }`: a role or functional address or page, never a person, as for `missing[].contact`.
+  * **`extraction`** (added in 1.1): how the text was taken out of the source: `{ method, tool?, pages?, note? }`. `method` is `text-layer`, `ocr`, `manual-transcription`, `converted` or `mixed`. `pages` names, in the source's words, the pages the extraction concerns, when not the whole source. The same shape on a source reference describes one place only (section 7).
+* **`plans`**: the plans and decisions rows are attributed to: `{ id, name, body, scope, forms, decidedDate, decisionRef, publishedDate, publishedDateBasis, lastKnownPlanDate, proposedValidFrom, supersedes, validFrom, validTo, status, structure, delegatesTo, inaktualitet, periodCounting, assessment, sourceIds }`.
+  * `scope`: `namnd` (one committee), `kommunovergripande` (the whole municipality), `huvudman` (one organisation). What it means for coverage is in 7.4.
+  * `supersedes` (added in 1.1): the ids of the plans in `provenance.plans` that this plan replaces, so that versions of a plan follow each other. A plan MUST NOT supersede itself, and the chain of `supersedes` MUST NOT loop.
+  * `validFrom` and `validTo` (added in 1.1): the first and the last day the plan applies, as calendar dates; `validTo` is inclusive and MUST NOT be before `validFrom`. They are the plan's own period of validity and differ from `proposedValidFrom`, which is what a draft proposes.
   * `status`: `text-public`, `draft-only`, `not-public`, `not-found`, `unreachable`, `not-researched`.
   * `structure`: `klassa`, `school-vir`, `own`, `unknown`.
   * `delegatesTo`: `{ planId, topics[], note? }`, where a plan hands topics to another plan.
   * `inaktualitet`: `{ defined, text }`, whether and how the plan defines *vid inaktualitet*.
   * `periodCounting`: `{ startsFrom, scope, statement, where, note }`, what a plain period of N years counts from, when the plan says so. `startsFrom` is `year-end`. `scope` is `all-rows` or `some-rows`.
   * `assessment`: `{ level, note }`, the reviewer's view of how usable the plan is; `level` is `high`, `medium` or `low`.
-* **`missing`**: what is not usable yet and how to get it: `{ id, kind, forms, nodes, detail, nextStep, contact, request }`. `kind` is `plan-not-public`, `plan-not-found`, `site-unreachable`, `form-not-covered`, `delegated-plan-unpublished`, `plan-draft-only`, `text-unreadable`, `rules-vague`, `rows-placeholder`, `rows-not-extracted`, `newer-version-possible`, `source-needs-recheck` or `other`. `nextStep` is `recheck-homepage`, `contact-city`, `ask-archive`, `retry-later` or `none`. `contact` is `{ role, address }`: a role and a functional address, never a person.
+* **`missing`**: what is not usable yet and how to get it: `{ id, kind, forms, nodes, detail, count, requestable, nextStep, contact, request }`. `kind` is `plan-not-public`, `plan-not-found`, `site-unreachable`, `form-not-covered`, `delegated-plan-unpublished`, `plan-draft-only`, `text-unreadable`, `rules-vague`, `rows-placeholder`, `rows-not-extracted`, `newer-version-possible`, `source-needs-recheck` or `other`. `nextStep` is `recheck-homepage`, `contact-city`, `ask-archive`, `retry-later` or `none`. `contact` is `{ role, address }`: a role and a functional address, never a person. `count` (added in 1.1) is an integer, zero or more: how many rows, handling types or documents the item concerns. `requestable` (added in 1.1) is true when a request to the authority could resolve the item.
+* **`holdings`** (added in 1.1): per school form, whether the published plan covering the form is held and read: `{ form, grade, plans?, basis?, reviewedOn? }` (8.1).
 * **`checks`**: `{ on, outcome, note }` with `outcome` one of `extracted`, `unchanged`, `changed`, `new`, `unreachable`.
+
+### 8.1 Holdings
+
+`holdings` has one entry per school form, so a form occurs once; two entries for one form are an error. `form` is a school form (section 6). `plans` lists the ids of the plans in `provenance.plans` that the grade rests on, `basis` says in words what it rests on, and `reviewedOn` is the date the grade was last set, a calendar date.
+
+`grade` says whether the published plan that covers the form is held and read. It does **not** say whether the plan is good, whether its rules are sensible, or whether the rows are easy to read:
+
+| Grade | Meaning |
+|---|---|
+| `complete` | The whole plan that covers the form is held as text, and every row of it has been read. |
+| `partial` | Only part of the plan is held, or the reading is unreliable, for example because some pages are scanned images read with OCR. |
+| `none` | There is no plan text for the form: no plan is public, it was not found, or it is not held. `missing` says why. |
+
+How it relates to `document.coverage`: `coverage` is one value for the whole document and says whether *the rules in this document* cover every school form the authority runs. `holdings` says it form by form and about the plan that was available to read, which is a different question: a plan may be held in full for a form and still leave the form out of the document's rows, and a form may be `partial` because only one of several plans was found. `coverage` is unchanged by 1.1 and is not derived from `holdings` or the other way round. A writer that sets both SHOULD NOT let them contradict each other, for example `coverage: complete` while a form the authority runs is graded `none`; a validator does not check this.
 
 ## 9. Mapping to FortDocs (informative)
 
@@ -311,14 +371,42 @@ Three levels, run in this order:
    * Every date is a real calendar date.
    * The parent chain of a node does not loop.
    * A `taxonomy` has no rows.
+   * Added in 1.1: `row.sources[].ref` refers to a source, like `row.source.ref`; every id in `row.refersTo` is the id of a row, and no row refers to itself; every id in `plan.supersedes` and in `holdings[].plans` is the id of a plan; no plan supersedes itself and the chain of `supersedes` does not loop; `validTo` of a plan is not before its `validFrom`; no school form occurs in two entries of `holdings`.
 3. **Warnings.** These do not make a document invalid:
    * `months` does not match `period`.
    * A `retain` entry has a period, in `period` or in `months`.
    * A mapping points at a node that is not in the taxonomy. A validator can check this only when it is given the taxonomy.
    * A plan delegates to a plan that is not listed.
    * The document's minor version is newer than the validator knows.
+   * Added in 1.1: `unclearReason` on a retention entry whose `disposition` is not `unclear`; a string in `provenance.sources[]`, `ext` included, that looks like a path on one machine: a Windows drive path (a letter, a colon and a slash or backslash), a UNC path (two backslashes) or a `file://` address.
 
 A validator MUST report errors and warnings separately, and MUST run the second level only on a document that passed the first. That a `reference` has a `municipality`, that a `plan` has an `organisation`, and that a row of kind `process`, `record-type` or `case-type` has a `node`, are expectations of the kinds and not checked.
+
+### 10.1 Issue codes
+
+Every finding has a stable code, a JSON Pointer to what it is about, and a message. The codes do not change within a major version.
+
+| Code | Level | Since | Meaning |
+|---|---|---|---|
+| `schema` | error | 1.0 | A structural error found by the schema. |
+| `duplicate-id` | error | 1.0 | Two items in one list have the same id. |
+| `missing-reference` | error | 1.0 | An id refers to something that does not exist. |
+| `parent-loop` | error | 1.0 | The parent chain of a node loops. |
+| `taxonomy-has-rows` | error | 1.0 | A taxonomy has rows. |
+| `invalid-date` | error | 1.0 | A date is not a real calendar date. |
+| `self-reference` | error | 1.1 | A row refers to itself, or a plan supersedes itself. |
+| `supersedes-loop` | error | 1.1 | The chain of `supersedes` of the plans loops. |
+| `date-order` | error | 1.1 | `validTo` of a plan is before its `validFrom`. |
+| `duplicate-holding` | error | 1.1 | Two entries of `holdings` have the same form. |
+| `months-mismatch` | warning | 1.0 | `months` is not the period converted to months. |
+| `retain-with-period` | warning | 1.0 | A `retain` entry has a period. |
+| `mapping-not-in-taxonomy` | warning | 1.0 | A mapping points at a node that is not in the given taxonomy. |
+| `delegates-to-unknown-plan` | warning | 1.0 | A plan delegates to a plan that is not listed. |
+| `newer-minor-version` | warning | 1.0 | The document's minor version is newer than the validator knows. |
+| `unclear-reason-without-unclear` | warning | 1.1 | `unclearReason` on an entry that is not `unclear`. |
+| `local-path` | warning | 1.1 | A string in a source looks like a path on one machine. |
+
+The path of `missing-reference` for a bad `refersTo` is `/rows/<index>/refersTo/<position>`; for `supersedes` it is `/provenance/plans/<index>/supersedes/<position>`; for `holdings` it is `/provenance/holdings/<index>/plans/<position>`; for `row.sources` it is `/rows/<index>/sources/<position>/ref`.
 
 ## 11. Extension and round trips
 
@@ -361,7 +449,7 @@ These descriptions come from the published XML schemas and specifications as rea
 
 ## 13. Other serializations
 
-IPX 1.0.0 defines JSON only. A second serialization, such as XML with an XSD, would carry the same data. The design keeps that possible:
+IPX 1.0.0 and 1.1.0 define JSON only. A second serialization, such as XML with an XSD, would carry the same data. The design keeps that possible:
 
 * Every property name is a valid XML name, except `$schema`, which has no XML counterpart.
 * Free-keyed objects are limited to `Text` (language tags), `ext` (reverse-domain keys) and `asWritten.cells` (column names). An XML form writes these as keyed entries.
@@ -369,6 +457,17 @@ IPX 1.0.0 defines JSON only. A second serialization, such as XML with an XSD, wo
 * Array order is meaningful and never implied by property order.
 
 ## 14. Changes
+
+**1.1.0** (unreleased): additive; every 1.0 document stays valid and unchanged. Prompted by what a research corpus needed to say about where a source came from and how well it was read:
+
+* A source tells how this copy was obtained (`acquisition`: channel, `retrievedOn`, `requestedOn`, `requestRef`, `contact`) and how its text was extracted (`extraction`); a source reference can carry `extraction` for a single place; a row can have more places it was read in (`sources`).
+* A missing item can say how many rows, handling types or documents it concerns (`count`) and whether a request could resolve it (`requestable`).
+* An unclear retention entry can say why (`unclearReason`), and a row can name the rows it defers to (`refersTo`).
+* Plan versions are linked (`supersedes`, `validFrom`, `validTo`).
+* `provenance.holdings` grades, per school form, whether the published plan is held and read, beside the unchanged `coverage`.
+* Rows from a city-wide plan are not counted as the committee's own coverage (7.4).
+* The validator warns about a path on one machine in a source (`local-path`).
+* Validation selects the schema by the version the document declares; the schema of 1.0.0 stays published.
 
 **1.0.0**: first version. It grows out of an earlier internal research format (`schemaVersion: 1`), which converts to it and back without loss. Changes from that format:
 

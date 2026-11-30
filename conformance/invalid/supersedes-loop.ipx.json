@@ -1,0 +1,16 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555526", "name": { "en": "Plans that supersede each other in a circle" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "plans": [
+      { "id": "p1", "name": "Plan one", "supersedes": ["p3"] },
+      { "id": "p2", "name": "Plan two", "supersedes": ["p1"] },
+      { "id": "p3", "name": "Plan three", "supersedes": ["p2"] }
+    ]
+  }
+}

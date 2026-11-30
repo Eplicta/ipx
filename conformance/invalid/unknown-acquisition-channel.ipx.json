@@ -1,0 +1,12 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555522", "name": { "en": "An acquisition channel the version does not have" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "sources": [ { "id": "s1", "title": "Plan", "acquisition": { "channel": "carrier-pigeon", "retrievedOn": "2026-11-18" } } ]
+  }
+}

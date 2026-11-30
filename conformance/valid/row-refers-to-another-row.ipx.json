@@ -1,0 +1,12 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555503", "name": { "en": "A row that defers to another row" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "pupil-file", "forms": ["compulsory-school"], "retention": [ { "disposition": "dispose", "period": { "amount": 5, "unit": "year" }, "months": 60, "trigger": "enrolment-end" } ] },
+    { "id": "pupil-record", "forms": ["compulsory-school"], "retention": [ { "disposition": "unclear", "dispositionText": "Se process Elevakt", "unclearReason": "refers-elsewhere" } ], "refersTo": ["pupil-file"] },
+    { "id": "pupil-notes", "forms": ["compulsory-school"], "retention": [ { "disposition": "unclear", "unclearReason": "refers-elsewhere" } ], "refersTo": ["pupil-file", "pupil-record"] }
+  ]
+}

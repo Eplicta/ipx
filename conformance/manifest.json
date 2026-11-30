@@ -1,6 +1,6 @@
 {
   "ipxConformance": 1,
-  "description": "Documents that every implementation of IPX 1.0.x must classify the same way. outcome valid: no errors, and every code in warnings is among the warnings. outcome refused: a reader must refuse to read it. outcome invalid: it can be read but has errors, and each listed code must be among them.",
+  "description": "Documents that every implementation of IPX 1.x must classify the same way. A case with since 1.1 needs an implementation that knows version 1.1; an implementation of 1.0.x only needs the cases without it. outcome valid: no errors, and every code in warnings is among the warnings. outcome refused: a reader must refuse to read it. outcome invalid: it can be read but has errors, and each listed code must be among them.",
   "codes": {
     "schema": "A structural error found by the JSON Schema.",
     "duplicate-id": "Two items in one list have the same id.",
@@ -10,7 +10,13 @@
     "invalid-date": "A date is not a real calendar date.",
     "newer-minor-version": "Warning: the document is of a newer minor version, so part of it was not checked.",
     "retain-with-period": "Warning: a retain entry has a period.",
-    "months-mismatch": "Warning: the months are not the period converted to months."
+    "months-mismatch": "Warning: the months are not the period converted to months.",
+    "self-reference": "A row refers to itself, or a plan supersedes itself. Added in 1.1.",
+    "supersedes-loop": "The chain of superseded plans loops. Added in 1.1.",
+    "date-order": "The last day of a plan is before its first day. Added in 1.1.",
+    "duplicate-holding": "Two holdings are for the same school form. Added in 1.1.",
+    "unclear-reason-without-unclear": "Warning: an unclear reason on an entry that is not unclear. Added in 1.1.",
+    "local-path": "Warning: a string in a source looks like a path on one machine. Added in 1.1."
   },
   "cases": [
     { "file": "valid/minimal-taxonomy.ipx.json", "outcome": "valid" },
@@ -36,6 +42,26 @@
     { "file": "invalid/node-source-not-in-provenance.ipx.json", "outcome": "invalid", "codes": ["missing-reference"]},
     { "file": "invalid/unknown-enum-value-in-the-current-version.ipx.json", "outcome": "invalid", "codes": ["schema"]},
     { "file": "invalid/unknown-property-on-a-nested-object.ipx.json", "outcome": "invalid", "codes": ["schema"]},
-    { "file": "invalid/mapping-node-is-not-an-id.ipx.json", "outcome": "invalid", "codes": ["schema"]}
+    { "file": "invalid/mapping-node-is-not-an-id.ipx.json", "outcome": "invalid", "codes": ["schema"]},
+    { "file": "valid/version-1-0-document-without-additions.ipx.json", "outcome": "valid" },
+    { "file": "valid/source-with-acquisition-and-extraction.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/source-reference-with-extraction-and-row-sources.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/row-refers-to-another-row.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/retention-with-unclear-reason.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/plans-with-supersedes-and-validity.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/holdings-per-school-form.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/missing-with-count-and-requestable.ipx.json", "outcome": "valid", "since": "1.1" },
+    { "file": "valid/unclear-reason-without-unclear.ipx.json", "outcome": "valid", "since": "1.1", "warnings": ["unclear-reason-without-unclear"]},
+    { "file": "valid/source-holds-a-local-path.ipx.json", "outcome": "valid", "since": "1.1", "warnings": ["local-path"]},
+    { "file": "invalid/acquisition-without-retrieved-on.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["schema"]},
+    { "file": "invalid/unknown-acquisition-channel.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["schema"]},
+    { "file": "invalid/refers-to-a-missing-row.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["missing-reference"]},
+    { "file": "invalid/row-refers-to-itself.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["self-reference"]},
+    { "file": "invalid/duplicate-holding-form.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["duplicate-holding"]},
+    { "file": "invalid/supersedes-loop.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["supersedes-loop"]},
+    { "file": "invalid/plan-ends-before-it-begins.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["date-order"]},
+    { "file": "invalid/row-sources-ref-not-in-provenance.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["missing-reference"]},
+    { "file": "invalid/plan-supersedes-a-plan-that-is-not-listed.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["missing-reference"]},
+    { "file": "invalid/version-1-0-document-uses-a-1-1-property.ipx.json", "outcome": "invalid", "since": "1.1", "codes": ["schema"]}
   ]
 }

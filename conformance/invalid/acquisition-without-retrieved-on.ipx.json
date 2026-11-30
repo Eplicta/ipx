@@ -1,0 +1,12 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555521", "name": { "en": "An acquisition without the date the copy was obtained" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "sources": [ { "id": "s1", "title": "Plan", "acquisition": { "channel": "web" } } ]
+  }
+}

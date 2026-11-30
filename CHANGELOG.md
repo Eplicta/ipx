@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+Additive and backwards compatible: every 1.0 document stays valid and is read and written back unchanged, and a 1.1 library reads a 1.0 document without a warning. A 1.0 library that reads a 1.1 document warns, as 1.0 already specified. All new properties are optional. Issue [#1](https://github.com/Eplicta/ipx/issues/1) asked for where a source came from; the rest came from using the format on a research corpus.
+
+Specification and schema ([`ipx-1.1.0.schema.json`](schema/ipx-1.1.0.schema.json); the 1.0.0 schema stays and is still published):
+
+* `provenance.sources[].acquisition`: `channel` (`web`, `records-request-email`, `records-request-post`, `in-person`, `api`, `user-supplied`, `other`), `retrievedOn` (required), `requestedOn`, `requestRef`, `contact` (an address or a page, never a person) and `note`.
+* `extraction` on a source and on a source reference: `method` (`text-layer`, `ocr`, `manual-transcription`, `converted`, `mixed`), `tool`, `pages`, `note`.
+* `row.sources`: further places a row was read, beside `row.source`.
+* `provenance.missing[].count` and `requestable`.
+* `retention[].unclearReason`: `blank`, `under-investigation`, `refers-elsewhere`, `unreadable`, `conflicting`.
+* `row.refersTo`: the rows a row defers to.
+* `provenance.plans[].supersedes`, `validFrom` and `validTo`.
+* `provenance.holdings`: per school form, `complete`, `partial` or `none` for whether the published plan is held and read, not whether it is good; `document.coverage` is unchanged beside it.
+* Section 7.4: rows of a plan with the scope `kommunovergripande` are not counted as the committee's own coverage.
+* New issue codes: `self-reference`, `supersedes-loop`, `date-order`, `duplicate-holding` (errors), `unclear-reason-without-unclear` and `local-path` (warnings). A bad reference in `refersTo`, `supersedes`, a holding or `row.sources` is `missing-reference`.
+
+Library and tool:
+
+* `IpxDocument.CurrentVersion` is `1.1.0`. The validator picks the schema by the version the document declares: 1.0.x against 1.0.0, 1.1.x against 1.1.0, a later minor version against 1.1.0 leniently with the `newer-minor-version` warning.
+* New typed classes `IpxSource`, `IpxPlan`, `IpxMissing`, `IpxHolding`, `IpxAcquisition`, `IpxContact` and `IpxExtraction`, and the enumerations `IpxAcquisitionChannel`, `IpxExtractionMethod`, `IpxUnclearReason`, `IpxHoldingGrade` and `IpxPlanScope`. `IpxProvenance` gets `Sources`, `Plans`, `Holdings` and `Missing`; `IpxRow` gets `Sources` and `RefersTo`; `IpxRetention` gets `UnclearReason`; `IpxSourceRef` gets `Extraction`.
+* `IpxBuilder.AddSource`, `AddPlan`, `AddHolding` and `AddMissing`, with ids (and for a holding, the school form) checked as they are added.
+* `IpxDocument.FindPlan`, `ScopeOf`, `IsCityWide` and `RowsExcludingCityWide`; `IpxCompareOptions.ExcludeCityWideRows` and `ipx coverage --exclude-city-wide` leave the rows of a city-wide plan out of coverage. The default is unchanged.
+* The conformance corpus has 20 more cases; those that need 1.1 are marked `"since": "1.1"` in the manifest.
+
 ## 1.0.0 (2026-11-18)
 
 The first stable release of the specification, the schema, the `Eplicta.Ipx` library and the `Eplicta.Ipx.Tool` command line tool.

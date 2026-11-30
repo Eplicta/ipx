@@ -108,4 +108,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.value }}
           PRERELEASE: ${{ steps.version.outputs.prerelease == 'true' && '--prerelease' || '' }}
-        run: gh release create "v$VERSION" artifacts/*.nupkg artifacts/*.snupkg spec/ipx-spec.md schema/ipx-1.0.0.schema.json --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes $PRERELEASE
+        run: gh release create "v$VERSION" artifacts/*.nupkg artifacts/*.snupkg spec/ipx-spec.md schema/ipx-1.0.0.schema.json schema/ipx-1.1.0.schema.json --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes $PRERELEASE

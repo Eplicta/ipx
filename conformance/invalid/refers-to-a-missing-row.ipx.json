@@ -1,0 +1,9 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555523", "name": { "en": "A row that defers to a row that is not in the document" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "unclear", "unclearReason": "refers-elsewhere" } ], "refersTo": ["r9"] }
+  ]
+}

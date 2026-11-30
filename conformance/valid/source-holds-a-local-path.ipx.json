@@ -1,0 +1,19 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555509", "name": { "en": "A source that holds a path on one machine" }, "language": "sv" },
+  "municipality": { "code": "9999", "name": "Exempelkommun" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "sources": [
+      { "id": "s1", "title": "Plan", "uri": "file:///home/exempel/plan.pdf" },
+      { "id": "s2", "title": "Plan", "note": "C:\\Exempel\\plan.pdf" },
+      { "id": "s3", "title": "Plan", "uriNote": "\\\\server\\share\\plan.pdf" },
+      { "id": "s4", "title": "Plan", "ext": { "app.example.import": { "path": "D:/exempel/plan.pdf" } } },
+      { "id": "s5", "title": "Plan", "uri": "https://example.org/plan.pdf" }
+    ]
+  }
+}

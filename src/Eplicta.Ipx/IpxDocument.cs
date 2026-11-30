@@ -9,7 +9,7 @@ public sealed class IpxDocument : IpxObject
     public const string FormatName = "ipx";
 
     /// <summary>The version of the format this library writes.</summary>
-    public const string CurrentVersion = "1.0.0";
+    public const string CurrentVersion = "1.1.0";
 
     public IpxDocument(JsonObject node) : base(node)
     {
@@ -71,6 +71,23 @@ public sealed class IpxDocument : IpxObject
         document.Node["document"] = info.Node;
         return document;
     }
+
+    /// <summary>The plan in the provenance with the given id, or null.</summary>
+    public IpxPlan FindPlan(string id) => id is null ? null : Provenance?.Plans.FirstOrDefault(x => x.Id == id);
+
+    /// <summary>The scope of the plan the row is attributed to. Null when the row names no plan, the plan is not listed or has no scope this library knows.</summary>
+    public IpxPlanScope? ScopeOf(IpxRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        return FindPlan(row.Plan)?.Scope;
+    }
+
+    /// <summary>Whether the row comes from a plan of the whole municipality. Such a row is tagged with every school form and is not the committee's own coverage; see section 7.4 of the specification.</summary>
+    public bool IsCityWide(IpxRow row) => ScopeOf(row) == IpxPlanScope.Kommunovergripande;
+
+    /// <summary>The rows that count towards the coverage of the authority's own rules: every row except those of a plan with the scope kommunovergripande. Rows whose scope is not known are included.</summary>
+    public IEnumerable<IpxRow> RowsExcludingCityWide() => Rows.Where(x => !IsCityWide(x));
 
     public IpxProvenance EnsureProvenance() => EnsureObject("provenance", node => new IpxProvenance(node));
 

@@ -4,7 +4,7 @@ The classes in `Eplicta.Ipx` are views over the JSON, not copies of it. `IpxRow`
 
 ## Everything is reachable
 
-Each class has a `Node` property, the `JsonObject` it is over. The typed properties cover the parts of the format that applications use most: the document, systems, nodes, rows, retention, mappings, references, source references, `asWritten`, and the origins and conversions of the provenance. Everything else, such as the sources, the plans and what is missing in the provenance, or the `organisation` of a plan, is reached through `Node` and is kept as it is:
+Each class has a `Node` property, the `JsonObject` it is over. The typed properties cover the parts of the format that applications use most: the document, systems, nodes, rows, retention, mappings, references, source references, `asWritten`, and the origins, conversions, sources, plans, holdings and missing items of the provenance. Everything else, such as the checks of the provenance or the `organisation` of a plan, is reached through `Node` and is kept as it is:
 
 ```csharp
 var sources = document.Provenance.Node["sources"];

@@ -1,0 +1,15 @@
+{
+  "format": "ipx",
+  "formatVersion": "1.1.0",
+  "kind": "reference",
+  "document": { "id": "55555555-5555-4555-8555-555555555525", "name": { "en": "Two holdings for one school form" }, "language": "sv" },
+  "rows": [
+    { "id": "r1", "forms": ["shared"], "retention": [ { "disposition": "retain" } ] }
+  ],
+  "provenance": {
+    "holdings": [
+      { "form": "preschool", "grade": "complete" },
+      { "form": "preschool", "grade": "partial" }
+    ]
+  }
+}

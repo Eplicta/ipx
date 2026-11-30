@@ -12,9 +12,9 @@ internal sealed class CoverageCommand : ICommand
 
     public string Summary => "Count, per school form, the leaf nodes each plan has a rule for.";
 
-    public string Usage => "ipx coverage <taxonomy> <plan>...\n\nPrints, for each school form of the taxonomy and each plan, the number of leaf nodes with at least one rule out of all the leaf nodes of the form.";
+    public string Usage => "ipx coverage <taxonomy> <plan>... [--exclude-city-wide]\n\nPrints, for each school form of the taxonomy and each plan, the number of leaf nodes with at least one rule out of all the leaf nodes of the form.\n--exclude-city-wide leaves out the rows of a plan with the scope kommunovergripande, which is tagged with every school form, so that only the committee's own rules count. Rows whose plan or scope is not known are counted. Without the flag every row counts, as before.";
 
-    public IReadOnlyCollection<string> Flags => [];
+    public IReadOnlyCollection<string> Flags => ["exclude-city-wide"];
 
     public IReadOnlyCollection<string> Options => [];
 
@@ -24,7 +24,7 @@ internal sealed class CoverageCommand : ICommand
 
         var taxonomy = DocumentFiles.Read(arguments.Positional[0]);
         var documents = arguments.Positional.Skip(1).Select(DocumentFiles.Read).ToList();
-        var comparison = IpxComparer.Compare(taxonomy, documents);
+        var comparison = IpxComparer.Compare(taxonomy, documents, new IpxCompareOptions { ExcludeCityWideRows = arguments.Flag("exclude-city-wide") });
 
         var header = Output.Fit("Form", FormWidth) + " " + Output.Fit("Nodes", NodesWidth);
         foreach (var document in documents)

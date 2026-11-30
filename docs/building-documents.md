@@ -78,6 +78,31 @@ entry.Condition = "Unless the decision is appealed.";
 
 A row can hold several entries, one for each outcome or condition.
 
+## Sources, plans and holdings
+
+Version 1.1 adds where a source came from and how well it was read. The builder has a method for each part of the provenance, and checks the id (for a holding, the school form) as it is added:
+
+```csharp
+builder
+    .AddSource("s1", "Informationshanteringsplan", s =>
+    {
+        s.Uri = "https://example.org/plan.pdf";
+        s.Acquisition = new IpxAcquisition { Channel = IpxAcquisitionChannel.RecordsRequestEmail, RetrievedOn = "2026-10-02", RequestRef = "UN 2026/0123" };
+        s.Extraction = new IpxExtraction { Method = IpxExtractionMethod.Ocr, Pages = "3-5" };
+    })
+    .AddPlan("p1", "Plan 2019", p => p.ValidTo = "2022-12-31")
+    .AddPlan("p2", "Plan 2023", p =>
+    {
+        p.Scope = IpxPlanScope.Namnd;
+        p.Supersedes.Add("p1");
+        p.ValidFrom = "2023-01-01";
+    })
+    .AddHolding(IpxForm.Preschool, IpxHoldingGrade.Complete, h => h.Plans.Add("p2"))
+    .AddMissing("m1", "plan-not-public", m => m.Requestable = true);
+```
+
+A holding grades whether the published plan for a school form is held and read, not whether it is good. A row can defer to other rows with `row.RefersTo.Add("r1")` and can name further places it was read with `row.Sources.Add(...)`; an unclear entry says why with `UnclearReason`. Whether the ids resolve is checked by `BuildValidated`, since a plan can refer to one that is added later.
+
 ## Build or build validated
 
 `Build` checks only that the document has a name and a language, so it can be used for a document you mean to finish later. `BuildValidated` also validates against the schema and the other rules, and throws an `IpxValidationException` whose `Result` holds every error. Warnings do not stop it. Use it where an invalid document should never leave the system, such as an export.
