@@ -4,14 +4,14 @@ IPX is a JSON format for exchanging an information management plan (*information
 
 IPX is an open format proposed by [Eplicta](https://github.com/Eplicta). It is not a standard of any standards body, and nobody else has adopted it yet.
 
-**Status: version 1.0.0, draft.** The specification, the schema and the .NET library are written and tested against a corpus of 11,230 rows. Nothing has been released yet, and the format may still change before 1.0.0 is tagged.
+**Status: version 1.1.0 in preparation; 1.0.0 is released.** Version 1.1.0 only adds: where a source came from (acquisition and extraction), why an entry is unclear, rows that defer to rows, linked plan versions and per-form holdings. Every 1.0 document stays valid. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What is here
 
 | Path | What |
 |---|---|
 | [`spec/ipx-spec.md`](spec/ipx-spec.md) | The full specification: conventions, versioning, every property, the retention model, provenance, validation, round trips. |
-| [`schema/ipx-1.0.0.schema.json`](schema/ipx-1.0.0.schema.json) | A JSON Schema (draft 2020-12) for IPX 1.0.0. |
+| [`schema/ipx-1.1.0.schema.json`](schema/ipx-1.1.0.schema.json) | A JSON Schema (draft 2020-12) for IPX 1.1.0. [`ipx-1.0.0.schema.json`](schema/ipx-1.0.0.schema.json) stays for documents that declare 1.0.x. |
 | [`examples/`](examples/) | Documents that validate against the schema. |
 | [`conformance/`](conformance/) | Valid, refused and invalid documents that every implementation should classify the same way. |
 | [`src/Eplicta.Ipx/`](src/Eplicta.Ipx/) | The .NET library: read, write and validate IPX. |

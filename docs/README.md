@@ -11,4 +11,4 @@
 | [Conformance corpus](conformance.md) | A set of valid, refused and invalid documents that every implementation should classify the same way. |
 | [Releasing](releasing.md) | How a version of the package is published. |
 
-The JSON Schema is [`schema/ipx-1.0.0.schema.json`](../schema/ipx-1.0.0.schema.json). A complete example is [`examples/school-plan.ipx.json`](../examples/school-plan.ipx.json).
+The JSON Schema is [`schema/ipx-1.1.0.schema.json`](../schema/ipx-1.1.0.schema.json); [`schema/ipx-1.0.0.schema.json`](../schema/ipx-1.0.0.schema.json) stays for documents that declare 1.0.x. A complete example is [`examples/school-plan.ipx.json`](../examples/school-plan.ipx.json).
