@@ -33,9 +33,10 @@ jobs:
 
       - name: Collect the site
         run: |
-          mkdir -p _site/schema/1.0.0
+          mkdir -p _site/schema/1.0.0 _site/schema/1.1.0
           cp site/index.html _site/index.html
           cp schema/ipx-1.0.0.schema.json _site/schema/1.0.0/ipx.schema.json
+          cp schema/ipx-1.1.0.schema.json _site/schema/1.1.0/ipx.schema.json
           touch _site/.nojekyll
 
       - name: Configure Pages
